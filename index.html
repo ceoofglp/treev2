@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche GLP — Tree v2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;700&family=Josefin+Sans:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+:root {
+  --bg:#1a1025;--surface:#231535;--surface2:#2d1f42;--border:#3d2d55;
+  --accent:#c084fc;--accent2:#34d399;--accent3:#fb923c;
+  --blue:#60a5fa;--red:#f87171;--yellow:#fbbf24;
+  --text:#f0e8ff;--muted:#8b6ab5;--code-bg:#110a1e;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);}
+.hero{background:linear-gradient(135deg,#110a1e 0%,#1a1025 40%,#0d1a30 100%);padding:3rem 2rem 2.5rem;text-align:center;border-bottom:2px solid var(--accent);position:relative;overflow:hidden;}
+.hero::before{content:'🌲';position:absolute;font-size:18rem;opacity:0.04;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.hero-badge{display:inline-block;background:rgba(192,132,252,0.1);border:1px solid rgba(192,132,252,0.3);color:var(--accent);font-family:'DM Mono',monospace;font-size:0.7rem;padding:0.3rem 0.9rem;border-radius:20px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1rem;}
+.hero h1{font-family:'Josefin Sans',sans-serif;font-size:clamp(2.5rem,7vw,5rem);font-weight:700;letter-spacing:0.05em;color:var(--text);line-height:1;margin-bottom:0.5rem;}
+.hero h1 span{color:var(--accent);}
+.hero p{color:var(--muted);font-size:0.95rem;}
+.nav{position:sticky;top:0;z-index:100;background:rgba(26,16,37,0.97);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:0.7rem 1.5rem;display:flex;gap:0.4rem;overflow-x:auto;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{flex-shrink:0;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:0.7rem;padding:0.4rem 0.85rem;border-radius:4px;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.nav-btn.active{background:var(--accent);border-color:var(--accent);color:#110a1e;font-weight:700;}
+.main{max-width:980px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+.section{display:none;}
+.section.visible{display:block;animation:up 0.3s ease;}
+@keyframes up{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.stitle{font-family:'Josefin Sans',sans-serif;font-size:2.2rem;font-weight:700;letter-spacing:0.04em;margin-bottom:0.2rem;}
+.stitle span{color:var(--accent);}
+.ssub{color:var(--muted);font-size:0.88rem;margin-bottom:1.5rem;}
+.sdiv{height:2px;background:linear-gradient(90deg,var(--accent),transparent);margin-bottom:2rem;border-radius:1px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:1rem;overflow:hidden;}
+.card-h{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.2rem;cursor:pointer;gap:0.8rem;transition:background 0.2s;}
+.card-h:hover{background:var(--surface2);}
+.card.open .card-h{border-bottom:1px solid var(--border);}
+.ctitle{font-weight:600;font-size:0.92rem;}
+.ctag{font-family:'DM Mono',monospace;font-size:0.6rem;padding:0.15rem 0.5rem;border-radius:4px;text-transform:uppercase;letter-spacing:0.06em;flex-shrink:0;}
+.t-purple{background:rgba(192,132,252,0.1);color:var(--accent);border:1px solid rgba(192,132,252,0.25);}
+.t-green{background:rgba(52,211,153,0.1);color:var(--accent2);border:1px solid rgba(52,211,153,0.25);}
+.t-orange{background:rgba(251,146,60,0.1);color:var(--accent3);border:1px solid rgba(251,146,60,0.25);}
+.t-blue{background:rgba(96,165,250,0.1);color:var(--blue);border:1px solid rgba(96,165,250,0.25);}
+.t-red{background:rgba(248,113,113,0.1);color:var(--red);border:1px solid rgba(248,113,113,0.25);}
+.t-yellow{background:rgba(251,191,36,0.1);color:var(--yellow);border:1px solid rgba(251,191,36,0.25);}
+.carr{color:var(--muted);font-size:0.7rem;transition:transform 0.2s;flex-shrink:0;}
+.card.open .carr{transform:rotate(180deg);}
+.card-b{display:none;padding:1.2rem;}
+.card.open .card-b{display:block;}
+p.t{font-size:0.88rem;line-height:1.78;color:#c9b8e8;margin-bottom:0.6rem;}
+h4.s{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin:1rem 0 0.5rem;}
+h4.s:first-child{margin-top:0;}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem 1.2rem;overflow-x:auto;margin:0.7rem 0;font-family:'DM Mono',monospace;font-size:0.79rem;line-height:1.7;color:#cdd6f4;}
+pre .kw{color:#cba6f7;}pre .cl{color:#89dceb;}pre .cm{color:#45475a;font-style:italic;}
+pre .st{color:#a6e3a1;}pre .nb{color:#fab387;}pre .if{color:#89b4fa;font-weight:bold;}
+code{font-family:'DM Mono',monospace;font-size:0.8rem;background:var(--surface2);padding:0.1rem 0.4rem;border-radius:4px;color:var(--accent);border:1px solid var(--border);}
+.tip{background:rgba(96,165,250,0.08);border-left:3px solid var(--blue);padding:0.7rem 1rem;border-radius:0 6px 6px 0;font-size:0.85rem;color:#93c5fd;margin:0.7rem 0;}
+.warn{background:rgba(251,191,36,0.08);border-left:3px solid var(--yellow);padding:0.7rem 1rem;border-radius:0 6px 6px 0;font-size:0.85rem;color:#fde68a;margin:0.7rem 0;}
+.good{background:rgba(52,211,153,0.08);border-left:3px solid var(--accent2);padding:0.7rem 1rem;border-radius:0 6px 6px 0;font-size:0.85rem;color:#6ee7b7;margin:0.7rem 0;}
+.pat{background:rgba(192,132,252,0.08);border-left:3px solid var(--accent);padding:0.7rem 1rem;border-radius:0 6px 6px 0;font-size:0.85rem;color:#e9d5ff;margin:0.7rem 0;}
+ul.L{list-style:none;margin:0.4rem 0;}
+ul.L li{padding:0.25rem 0 0.25rem 1.4rem;font-size:0.87rem;color:#c9b8e8;line-height:1.6;position:relative;}
+ul.L li::before{content:'→';position:absolute;left:0;color:var(--accent);font-family:'DM Mono';}
+.tw{overflow-x:auto;margin:0.7rem 0;}
+table{width:100%;border-collapse:collapse;font-size:0.83rem;}
+th{background:var(--surface2);padding:0.5rem 0.8rem;text-align:left;font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid var(--border);}
+td{padding:0.55rem 0.8rem;border-bottom:1px solid var(--surface2);vertical-align:top;line-height:1.5;color:#c9b8e8;}
+td:first-child{font-family:'DM Mono',monospace;color:var(--accent);font-size:0.78rem;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+.schema{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.2rem;margin:0.7rem 0;overflow-x:auto;}
+.schema svg{display:block;margin:0 auto;}
+.diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin:0.8rem 0;}
+.diff-box{border-radius:6px;padding:0.9rem;}
+.diff-v1{background:rgba(248,113,113,0.07);border:1px solid rgba(248,113,113,0.2);}
+.diff-v2{background:rgba(52,211,153,0.07);border:1px solid rgba(52,211,153,0.2);}
+.diff-title{font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.5rem;}
+.diff-v1 .diff-title{color:var(--red);}
+.diff-v2 .diff-title{color:var(--accent2);}
+.diff-box p{font-size:0.84rem;color:#c9b8e8;line-height:1.6;}
+.pat-badge{display:inline-flex;align-items:center;background:rgba(192,132,252,0.12);border:1px solid rgba(192,132,252,0.3);color:var(--accent);font-family:'DM Mono',monospace;font-size:0.72rem;padding:0.3rem 0.7rem;border-radius:20px;margin:0.3rem 0.2rem;font-weight:700;}
+.qz{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:0.85rem 1rem;margin:0.5rem 0;cursor:pointer;transition:border-color 0.2s;}
+.qz:hover{border-color:var(--accent);}
+.qz-q{font-weight:600;font-size:0.87rem;color:var(--text);}
+.qz-a{display:none;margin-top:0.6rem;padding:0.6rem 0.8rem;background:rgba(52,211,153,0.08);border-radius:4px;font-size:0.84rem;color:#6ee7b7;border:1px solid rgba(52,211,153,0.2);line-height:1.7;}
+.qz-a.show{display:block;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">GLP — Mini Projet 03 — Version 2</div>
+  <h1>Tree <span>v2</span></h1>
+  <p>Classes de traitement · Séparation IHM/Noyau · Échelle (algorithmique) · Visitor · Strategy</p>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="show('overview')">🌲 Vue d'ensemble</button>
+  <button class="nav-btn" onclick="show('separation')">🏗️ IHM / Noyau</button>
+  <button class="nav-btn" onclick="show('visitor')">🎯 Visitor</button>
+  <button class="nav-btn" onclick="show('strategy')">🎨 Strategy</button>
+  <button class="nav-btn" onclick="show('scale')">📐 Échelle (algo)</button>
+  <button class="nav-btn" onclick="show('paintvisitor')">🖌️ PaintVisitor</button>
+  <button class="nav-btn" onclick="show('schema')">🗺️ Schéma global</button>
+  <button class="nav-btn" onclick="show('quiz')">🧠 Quiz</button>
+</nav>
+
+<div class="main">
+
+<!-- ===== VUE D'ENSEMBLE ===== -->
+<div class="section visible" id="section-overview">
+  <div class="stitle">Vue d'<span>ensemble</span></div>
+  <div class="ssub">Ce que le prof demande · Ce qui change par rapport à v1 · La structure globale</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-yellow">PROF DEMANDE</span><span class="ctitle">Les 5 points clés à maîtriser pour Tree v2</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="tw"><table>
+        <tr><th>Ce que le prof demande</th><th>Où c'est dans le code</th><th>Onglet</th></tr>
+        <tr><td>Conception des classes de traitement</td><td>process.visitor : TreeVisitor, CalculationVisitor, HeigtVisitor, NodeCountVisitor</td><td>Visitor</td></tr>
+        <tr><td>Séparation IHM / Noyau (moteur)</td><td>gui.elements vs process.visitor — l'IHM utilise le noyau via accept(), jamais l'inverse</td><td>IHM / Noyau</td></tr>
+        <tr><td>Conception IHM graphique</td><td>gui.elements : GraphicalTree (JFrame), TreePanel (JPanel), Position, GTParameters</td><td>IHM / Noyau</td></tr>
+        <tr><td>Gestion de l'échelle (algorithmique)</td><td>Position + GTParameters + formule Math.pow(2, treeHeight-currentHeight-1)</td><td>Échelle (algo)</td></tr>
+        <tr><td>Design pattern Visitor</td><td>TreeVisitor&lt;T&gt; + accept() dans chaque nœud + double dispatch</td><td>Visitor</td></tr>
+        <tr><td>Design pattern Strategy</td><td>ColorStrategy (interface) + TriColoredStrategy (implémentation)</td><td>Strategy</td></tr>
+      </table></div>
+      <div class="good">✅ Pour chaque pattern : C'est quoi / À quoi ça sert / Comment ça marche + mots-clés importants.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-red">V1 → V2</span><span class="ctitle">Le changement principal — calculate() retiré, remplacé par accept()</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="diff-grid">
+        <div class="diff-box diff-v1">
+          <div class="diff-title">❌ Tree v1</div>
+          <p><code>calculate()</code> est dans chaque nœud. Pour ajouter un nouveau traitement (compter les nœuds, calculer la hauteur…), il faut modifier TOUTES les classes de nœuds.</p>
+        </div>
+        <div class="diff-box diff-v2">
+          <div class="diff-title">✅ Tree v2</div>
+          <p><code>accept(visitor)</code> remplace <code>calculate()</code>. La logique est dans les Visiteurs. Pour ajouter un nouveau traitement → créer juste une nouvelle classe Visiteur. Les nœuds ne changent PAS.</p>
+        </div>
+      </div>
+      <pre><span class="cm">// Tree v1 — interface :</span>
+<span class="kw">public</span> <span class="if">interface</span> <span class="cl">Tree</span> {
+    <span class="cl">Tree</span> getLeftOperand();
+    <span class="cl">Tree</span> getRightOperand();
+    <span class="kw">int</span>  calculate();        <span class="cm">← logique DANS les nœuds</span>
+}
+
+<span class="cm">// Tree v2 — interface :</span>
+<span class="kw">public</span> <span class="if">interface</span> <span class="cl">Tree</span> {
+    <span class="cl">Tree</span> getLeftOperand();
+    <span class="cl">Tree</span> getRightOperand();
+    &lt;T&gt; T accept(<span class="cl">TreeVisitor</span>&lt;T&gt; visitor); <span class="cm">← délègue au Visiteur</span>
+}</pre>
+      <div class="tip">💡 <strong>Mots-clés changement :</strong> <code>accept()</code> · <code>visit()</code> · <code>double dispatch</code> · <code>Open/Closed Principle</code> · <code>découplage nœuds/traitements</code></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-green">PACKAGES</span><span class="ctitle">Structure complète de Tree v2 — 4 packages</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="tw"><table>
+        <tr><th>Package</th><th>Classes</th><th>Rôle</th><th>Couche</th></tr>
+        <tr><td>data</td><td>Tree, ArithmeticOperation, Operand, Addition, Subtraction, Multiplication, Constant, Variable</td><td>Classes de données — nœuds de l'arbre. Chaque nœud implémente accept()</td><td>Données</td></tr>
+        <tr><td>process.visitor</td><td>TreeVisitor&lt;T&gt;, CalculationVisitor, HeigtVisitor, NodeCountVisitor</td><td>Classes de traitement — les visiteurs qui parcourent et traitent l'arbre</td><td>Noyau (moteur)</td></tr>
+        <tr><td>process.management</td><td>TreeBuilder, TreeNodeFactory, VariableRepository</td><td>Gestion — construit et maintient l'arbre</td><td>Noyau (moteur)</td></tr>
+        <tr><td>gui.elements</td><td>GraphicalTree, TreePanel, Position, GTParameters</td><td>IHM graphique — affiche l'arbre à l'écran</td><td>IHM</td></tr>
+        <tr><td>gui.management</td><td>ColorStrategy, TriColoredStrategy, PaintVisitor</td><td>IHM — gère les couleurs et le dessin via Visitor+Strategy</td><td>IHM</td></tr>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== IHM / NOYAU ===== -->
+<div class="section" id="section-separation">
+  <div class="stitle">Séparation <span>IHM / Noyau</span></div>
+  <div class="ssub">IHM graphique vs moteur de traitement — SEULEMENT affichage côté IHM</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-yellow">ESSENTIEL</span><span class="ctitle">Les 2 couches et leur rôle strict</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="tw"><table>
+        <tr><th>Couche</th><th>Packages</th><th>Ce qu'elle FAIT</th><th>Ce qu'elle NE FAIT PAS</th></tr>
+        <tr><td>🔵 Noyau (moteur)</td><td>process.visitor, process.management</td><td>Tous les traitements : calcul, hauteur, comptage, construction de l'arbre</td><td>Ne dessine jamais, ne connaît pas Graphics, JPanel, JFrame</td></tr>
+        <tr><td>🖥️ IHM graphique</td><td>gui.elements, gui.management</td><td>SEULEMENT affichage : dessine l'arbre via PaintVisitor. Saisie : lit le fichier input via GraphicalTree</td><td>Ne calcule jamais, ne modifie jamais les données directement</td></tr>
+      </table></div>
+      <div class="pat">🎯 <strong>Séparation :</strong> l'IHM utilise le noyau (elle appelle accept() sur l'arbre), mais le noyau ne connaît PAS l'IHM. Les visiteurs de traitement (CalculationVisitor, HeigtVisitor) n'importent rien de gui.*</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-blue">IHM</span><span class="ctitle">GraphicalTree + TreePanel — la GUI complète</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>GraphicalTree extends JFrame</strong> — la fenêtre principale :</p>
+      <pre><span class="kw">public class</span> <span class="cl">GraphicalTree</span> <span class="kw">extends</span> <span class="cl">JFrame</span> {
+    <span class="kw">public</span> <span class="cl">GraphicalTree</span>(<span class="cl">String</span> input) {
+        <span class="cl">TreeBuilder</span> builder = <span class="kw">new</span> <span class="cl">TreeBuilder</span>(input);  <span class="cm">// NOYAU construit l'arbre</span>
+        <span class="cl">Tree</span> tree = builder.buildTree();
+        treePanel = <span class="kw">new</span> <span class="cl">TreePanel</span>(tree);              <span class="cm">// IHM reçoit l'arbre</span>
+        getContentPane().add(treePanel);
+        pack(); setVisible(<span class="kw">true</span>);
+    }
+}</pre>
+      <p class="t"><strong>TreePanel extends JPanel</strong> — dessine l'arbre :</p>
+      <pre><span class="kw">public class</span> <span class="cl">TreePanel</span> <span class="kw">extends</span> <span class="cl">JPanel</span> {
+    <span class="kw">public</span> <span class="cl">TreePanel</span>(<span class="cl">Tree</span> tree) {
+        <span class="cm">// 1. Utilise HeigtVisitor (NOYAU) pour calculer la hauteur</span>
+        <span class="cl">HeigtVisitor</span> hv = <span class="kw">new</span> <span class="cl">HeigtVisitor</span>();
+        tree.accept(hv);
+        treeHeight = hv.getHeight(); <span class="cm">// ← hauteur nécessaire pour l'échelle !</span>
+    }
+
+    @Override
+    <span class="kw">public void</span> paintComponent(<span class="cl">Graphics</span> g) {
+        <span class="kw">super</span>.paintComponent(g);   <span class="cm">// efface l'écran</span>
+        <span class="cm">// 2. Utilise PaintVisitor (IHM) pour dessiner</span>
+        <span class="cl">PaintVisitor</span> pv = <span class="kw">new</span> <span class="cl">PaintVisitor</span>(g, GTParameters.START_POINT, treeHeight);
+        tree.accept(pv);           <span class="cm">// ← déclenche le dessin récursif</span>
+    }
+}</pre>
+      <div class="tip">💡 <strong>IHM SEULEMENT affichage :</strong> TreePanel ne calcule rien — elle utilise HeigtVisitor (noyau) pour la hauteur et PaintVisitor pour dessiner. La logique reste dans le noyau.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VISITOR ===== -->
+<div class="section" id="section-visitor">
+  <div class="stitle">Pattern <span>Visitor</span></div>
+  <div class="ssub">Classes de traitement — TreeVisitor + 3 visiteurs concrets</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-purple">PATTERN</span><span class="ctitle">Visitor — C'est quoi / À quoi ça sert / Comment ça marche</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="pat">🎯 <strong>C'est quoi ?</strong> Un pattern qui permet d'ajouter de nouveaux traitements sur une structure d'objets SANS modifier ces objets.</div>
+      <div class="pat">🎯 <strong>À quoi ça sert ?</strong> Dans v1, pour ajouter "compter les nœuds", il fallait modifier 7 classes. Dans v2, on crée juste NodeCountVisitor — les nœuds ne changent pas. Open/Closed Principle.</div>
+      <div class="pat">🎯 <strong>Comment ça marche ?</strong> Double dispatch — node.accept(visitor) → visitor.visit(this). Le "this" typé concrètement (Addition, Constant…) permet à Java de choisir la bonne surcharge visit().</div>
+      <h4 class="s">TreeVisitor&lt;T&gt; — l'interface générique</h4>
+      <pre><span class="kw">public</span> <span class="if">interface</span> <span class="cl">TreeVisitor</span>&lt;T&gt; {
+    T visit(<span class="cl">Constant</span> node);       <span class="cm">// une méthode visit() par type de nœud</span>
+    T visit(<span class="cl">Variable</span> node);
+    T visit(<span class="cl">Addition</span> node);
+    T visit(<span class="cl">Subtraction</span> node);
+    T visit(<span class="cl">Multiplication</span> node);
+}</pre>
+      <h4 class="s">accept() dans chaque nœud — identique partout !</h4>
+      <pre><span class="cm">// Dans Addition :</span>
+<span class="kw">public</span> &lt;T&gt; T accept(<span class="cl">TreeVisitor</span>&lt;T&gt; visitor) {
+    <span class="kw">return</span> visitor.visit(<span class="kw">this</span>); <span class="cm">// this = Addition → Java appelle visit(Addition)</span>
+}
+<span class="cm">// Dans Constant :</span>
+<span class="kw">public</span> &lt;T&gt; T accept(<span class="cl">TreeVisitor</span>&lt;T&gt; visitor) {
+    <span class="kw">return</span> visitor.visit(<span class="kw">this</span>); <span class="cm">// this = Constant → Java appelle visit(Constant)</span>
+}
+<span class="cm">// Idem pour Variable, Subtraction, Multiplication</span></pre>
+      <div class="warn">⚠️ <strong>Double dispatch :</strong> sans Visitor, Java ne peut pas choisir automatiquement quelle visit() appeler sur un type Tree générique. accept() force le choix en utilisant this typé concrètement.</div>
+      <div class="tip">💡 <strong>Générique T :</strong> chaque visiteur peut retourner un type différent. CalculationVisitor&lt;Integer&gt; retourne un Integer. HeigtVisitor&lt;Void&gt; retourne null (effet de bord). PaintVisitor&lt;Void&gt; retourne null (dessine).</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-green">VISITEUR 1</span><span class="ctitle">CalculationVisitor — calcule la formule (remplace calculate() de v1)</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> Visiteur qui calcule la valeur de l'arbre. Remplace calculate() de v1.</p>
+      <p class="t"><strong>À quoi ça sert ?</strong> Séparer le calcul des nœuds. Le nœud Addition ne sait plus calculer — c'est le visiteur qui le fait.</p>
+      <p class="t"><strong>Comment ça marche ?</strong></p>
+      <pre><span class="kw">public class</span> <span class="cl">CalculationVisitor</span> <span class="kw">implements</span> <span class="cl">TreeVisitor</span>&lt;<span class="cl">Integer</span>&gt; {
+
+    <span class="cm">// Feuilles → retournent directement leur valeur</span>
+    <span class="kw">public</span> <span class="cl">Integer</span> visit(<span class="cl">Constant</span> node) { <span class="kw">return</span> node.getValue(); }
+    <span class="kw">public</span> <span class="cl">Integer</span> visit(<span class="cl">Variable</span> node) {
+        <span class="kw">return</span> <span class="cl">VariableRepository</span>.getInstance().getValue(node.getName());
+    }
+
+    <span class="cm">// Nœuds internes → récursion via accept(this)</span>
+    <span class="kw">public</span> <span class="cl">Integer</span> visit(<span class="cl">Addition</span> node) {
+        <span class="cl">Integer</span> L = node.getLeftOperand().accept(<span class="kw">this</span>);  <span class="cm">← récursion !</span>
+        <span class="cl">Integer</span> R = node.getRightOperand().accept(<span class="kw">this</span>); <span class="cm">← récursion !</span>
+        <span class="kw">return</span> L + R;
+    }
+    <span class="cm">// idem Subtraction (L-R) et Multiplication (L*R)</span>
+}</pre>
+      <div class="tip">💡 <strong>Utilisation :</strong> <code>CalculationVisitor v = new CalculationVisitor();</code> <code>int result = tree.accept(v);</code></div>
+      <div class="tip">💡 <strong>Mots-clés :</strong> <code>TreeVisitor&lt;Integer&gt;</code> · <code>récursion via accept(this)</code> · <code>visit(Constant)</code> · <code>visit(Addition)</code></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-blue">VISITEUR 2</span><span class="ctitle">HeigtVisitor — calcule la hauteur de l'arbre</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> Visiteur qui calcule la hauteur maximale de l'arbre. Retourne Void (pas de valeur, utilise un état interne).</p>
+      <p class="t"><strong>À quoi ça sert ?</strong> TreePanel a besoin de la hauteur pour calculer l'espacement entre les nœuds (gestion de l'échelle).</p>
+      <p class="t"><strong>Comment ça marche ?</strong></p>
+      <pre><span class="kw">public class</span> <span class="cl">HeigtVisitor</span> <span class="kw">implements</span> <span class="cl">TreeVisitor</span>&lt;<span class="cl">Void</span>&gt; {
+    <span class="kw">private int</span> height = <span class="nb">0</span>;        <span class="cm">← hauteur max trouvée</span>
+    <span class="kw">private int</span> currentHeight = <span class="nb">0</span>; <span class="cm">← profondeur actuelle</span>
+
+    <span class="cm">// Feuille atteinte → compare avec la hauteur max</span>
+    <span class="kw">public</span> <span class="cl">Void</span> visit(<span class="cl">Constant</span> node) { processOperand(); <span class="kw">return null</span>; }
+    <span class="kw">public</span> <span class="cl">Void</span> visit(<span class="cl">Variable</span> node) { processOperand(); <span class="kw">return null</span>; }
+    <span class="kw">private void</span> processOperand() {
+        <span class="kw">if</span> (height &lt; currentHeight) height = currentHeight;
+    }
+
+    <span class="cm">// Nœud interne → incrémente profondeur, visite enfants, décrémente</span>
+    <span class="kw">private void</span> processArithmeticOperation(<span class="cl">ArithmeticOperation</span> node) {
+        currentHeight++;                       <span class="cm">← descend d'un niveau</span>
+        node.getLeftOperand().accept(<span class="kw">this</span>);  <span class="cm">← visite gauche</span>
+        node.getRightOperand().accept(<span class="kw">this</span>); <span class="cm">← visite droite</span>
+        currentHeight--;                       <span class="cm">← remonte d'un niveau</span>
+    }
+    <span class="kw">public int</span> getHeight() { <span class="kw">return</span> height; }
+}</pre>
+      <div class="tip">💡 <strong>Utilisation :</strong> <code>HeigtVisitor hv = new HeigtVisitor(); tree.accept(hv); int h = hv.getHeight();</code></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-orange">VISITEUR 3</span><span class="ctitle">NodeCountVisitor — compte le nombre total de nœuds</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> Visiteur qui compte tous les nœuds de l'arbre (feuilles + opérations).</p>
+      <p class="t"><strong>Comment ça marche ?</strong></p>
+      <pre><span class="kw">public class</span> <span class="cl">NodeCountVisitor</span> <span class="kw">implements</span> <span class="cl">TreeVisitor</span>&lt;<span class="cl">Integer</span>&gt; {
+    <span class="kw">private int</span> count = <span class="nb">0</span>;
+
+    <span class="cm">// Feuille → count + 1, retourne count</span>
+    <span class="kw">private</span> <span class="cl">Integer</span> processOperandNode(<span class="cl">Tree</span> node) { <span class="kw">return</span> ++count; }
+
+    <span class="cm">// Nœud interne → visite les deux enfants d'abord, puis count + 1</span>
+    <span class="kw">private</span> <span class="cl">Integer</span> processOperationNode(<span class="cl">Tree</span> node) {
+        node.getLeftOperand().accept(<span class="kw">this</span>);
+        node.getRightOperand().accept(<span class="kw">this</span>);
+        <span class="kw">return</span> ++count;
+    }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STRATEGY ===== -->
+<div class="section" id="section-strategy">
+  <div class="stitle">Pattern <span>Strategy</span></div>
+  <div class="ssub">ColorStrategy — changer les couleurs sans modifier PaintVisitor</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-purple">PATTERN</span><span class="ctitle">Strategy — C'est quoi / À quoi ça sert / Comment ça marche</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="pat">🎯 <strong>C'est quoi ?</strong> Un pattern qui encapsule un algorithme interchangeable derrière une interface. L'objet hôte utilise l'interface sans savoir quelle implémentation concrète est utilisée.</div>
+      <div class="pat">🎯 <strong>À quoi ça sert ?</strong> PaintVisitor doit colorier les nœuds différemment selon leur type. Avec Strategy, pour changer le schéma de couleurs, on change juste l'implémentation de ColorStrategy — PaintVisitor ne change PAS.</div>
+      <div class="pat">🎯 <strong>Comment ça marche ?</strong></div>
+      <h4 class="s">ColorStrategy — l'interface (le contrat)</h4>
+      <pre><span class="kw">public</span> <span class="if">interface</span> <span class="cl">ColorStrategy</span> {
+    <span class="kw">void</span> setColor(<span class="cl">Graphics</span> g, <span class="cl">Constant</span> node);      <span class="cm">← couleur des Constant</span>
+    <span class="kw">void</span> setColor(<span class="cl">Graphics</span> g, <span class="cl">Variable</span> node);      <span class="cm">← couleur des Variable</span>
+    <span class="kw">void</span> setColor(<span class="cl">Graphics</span> g, <span class="cl">Addition</span> node);      <span class="cm">← couleur des Addition</span>
+    <span class="kw">void</span> setColor(<span class="cl">Graphics</span> g, <span class="cl">Subtraction</span> node);
+    <span class="kw">void</span> setColor(<span class="cl">Graphics</span> g, <span class="cl">Multiplication</span> node);
+    <span class="kw">void</span> setLineColor(<span class="cl">Graphics</span> g);                 <span class="cm">← couleur des lignes entre nœuds</span>
+}</pre>
+      <h4 class="s">TriColoredStrategy — l'implémentation concrète</h4>
+      <div class="tw"><table>
+        <tr><th>Type de nœud</th><th>Couleur</th><th>Signification</th></tr>
+        <tr><td>Constant</td><td>Color.RED (rouge)</td><td>Valeur fixe, constante</td></tr>
+        <tr><td>Variable</td><td>Color.BLUE (bleu)</td><td>Valeur variable, peut changer</td></tr>
+        <tr><td>Addition / Subtraction / Multiplication</td><td>Color.BLACK (noir)</td><td>Opération arithmétique</td></tr>
+        <tr><td>Lignes de connexion</td><td>Color.BLACK (noir)</td><td>Liens entre nœuds parent-enfant</td></tr>
+      </table></div>
+      <pre><span class="kw">public class</span> <span class="cl">TriColoredStrategy</span> <span class="kw">implements</span> <span class="cl">ColorStrategy</span> {
+    <span class="kw">public void</span> setColor(<span class="cl">Graphics</span> g, <span class="cl">Constant</span> node)      { g.setColor(<span class="cl">Color</span>.RED); }
+    <span class="kw">public void</span> setColor(<span class="cl">Graphics</span> g, <span class="cl">Variable</span> node)      { g.setColor(<span class="cl">Color</span>.BLUE); }
+    <span class="kw">public void</span> setColor(<span class="cl">Graphics</span> g, <span class="cl">Addition</span> node)      { g.setColor(<span class="cl">Color</span>.BLACK); }
+    <span class="kw">public void</span> setColor(<span class="cl">Graphics</span> g, <span class="cl">Subtraction</span> node)  { g.setColor(<span class="cl">Color</span>.BLACK); }
+    <span class="kw">public void</span> setColor(<span class="cl">Graphics</span> g, <span class="cl">Multiplication</span> node){ g.setColor(<span class="cl">Color</span>.BLACK); }
+    <span class="kw">public void</span> setLineColor(<span class="cl">Graphics</span> g)                 { g.setColor(<span class="cl">Color</span>.BLACK); }
+}</pre>
+      <h4 class="s">PaintVisitor utilise ColorStrategy comme attribut</h4>
+      <pre><span class="kw">public class</span> <span class="cl">PaintVisitor</span> <span class="kw">implements</span> <span class="cl">TreeVisitor</span>&lt;<span class="cl">Void</span>&gt; {
+    <span class="kw">private</span> <span class="cl">ColorStrategy</span> colorStrategy = <span class="kw">new</span> <span class="cl">TriColoredStrategy</span>(); <span class="cm">← Strategy !</span>
+
+    <span class="kw">public</span> <span class="cl">Void</span> visit(<span class="cl">Constant</span> node) {
+        colorStrategy.setColor(graphics, node); <span class="cm">← demande la couleur à la Strategy</span>
+        printCercle();                          <span class="cm">← dessine le cercle</span>
+        graphics.drawString(node.getValue()...);
+        <span class="kw">return null</span>;
+    }
+}</pre>
+      <div class="good">✅ Pour créer un schéma monochrome : juste <code>class MonoStrategy implements ColorStrategy</code> → tout en noir. PaintVisitor ne change RIEN.</div>
+      <div class="tip">💡 <strong>Mots-clés :</strong> <code>interface ColorStrategy</code> · <code>TriColoredStrategy</code> · <code>interchangeable</code> · <code>attribut strategy</code> · <code>découplage</code> · <code>setColor()</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ÉCHELLE ===== -->
+<div class="section" id="section-scale">
+  <div class="stitle">Gestion de l'<span>échelle</span></div>
+  <div class="ssub">Comment Position et GTParameters gèrent le placement des nœuds à l'écran</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-yellow">ALGO</span><span class="ctitle">Le problème — comment placer les nœuds sans qu'ils se chevauchent ?</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t">Un arbre binaire peut avoir des dizaines de nœuds. Il faut calculer automatiquement la position de chaque nœud pour que l'arbre soit lisible — sans chevauchement, centré, avec un espacement proportionnel à la hauteur.</p>
+      <p class="t"><strong>Solution :</strong> Position + GTParameters + formule <code>Math.pow(2, treeHeight - currentHeight - 1)</code></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-blue">CLASSE</span><span class="ctitle">GTParameters — toutes les constantes graphiques</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="tw"><table>
+        <tr><th>Constante</th><th>Valeur</th><th>Rôle</th></tr>
+        <tr><td>WINDOW_WIDTH</td><td>1200 px</td><td>Largeur de la fenêtre</td></tr>
+        <tr><td>WINDOW_HEIGHT</td><td>500 px</td><td>Hauteur de la fenêtre</td></tr>
+        <tr><td>SCALE</td><td>40 px</td><td>Taille d'une case de la grille — unité de base du déplacement</td></tr>
+        <tr><td>RADIUS</td><td>40 px</td><td>Rayon des cercles représentant les nœuds</td></tr>
+        <tr><td>START_POINT</td><td>Position(WINDOW_WIDTH/SCALE/2, 1, SCALE)</td><td>Point de départ du dessin — centre haut de la fenêtre (racine)</td></tr>
+        <tr><td>POLICE_SIZE</td><td>30 px</td><td>Taille de la police pour les labels des nœuds</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-blue">CLASSE</span><span class="ctitle">Position — le curseur de dessin qui se déplace dans la grille</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> Un objet qui représente la position courante dans la grille de dessin. Il se déplace case par case.</p>
+      <p class="t"><strong>Comment ça marche ?</strong></p>
+      <pre><span class="kw">public class</span> <span class="cl">Position</span> {
+    <span class="kw">private int</span> x, y;      <span class="cm">← coordonnées en cases (pas en pixels !)</span>
+    <span class="kw">private int</span> scale;    <span class="cm">← facteur d'échelle (SCALE = 40px par case)</span>
+
+    <span class="kw">public int</span> getPositionX() { <span class="kw">return</span> x * scale; } <span class="cm">← convertit en pixels</span>
+    <span class="kw">public int</span> getPositionY() { <span class="kw">return</span> y * scale; } <span class="cm">← convertit en pixels</span>
+
+    <span class="kw">public void</span> moveUp()    { y--; } <span class="cm">← monte d'une case</span>
+    <span class="kw">public void</span> moveDown()  { y++; } <span class="cm">← descend d'une case</span>
+    <span class="kw">public void</span> moveLeft()  { x--; } <span class="cm">← va à gauche d'une case</span>
+    <span class="kw">public void</span> moveRight() { x++; } <span class="cm">← va à droite d'une case</span>
+}</pre>
+      <div class="tip">💡 <strong>Clé de l'échelle :</strong> Position travaille en cases (x, y entiers), pas en pixels. La conversion pixels = cases × scale se fait dans getPositionX/Y(). Changer SCALE change tout le dessin proportionnellement.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-yellow">ALGO</span><span class="ctitle">La formule d'espacement — Math.pow(2, treeHeight - currentHeight - 1)</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>Problème :</strong> les nœuds à la base de l'arbre ont besoin de plus d'espace que ceux en haut. La formule calcule de combien de cases se déplacer à gauche/droite pour placer les sous-arbres.</p>
+      <div class="tw"><table>
+        <tr><th>treeHeight</th><th>currentHeight</th><th>Math.pow(2, H-h-1)</th><th>Décalage</th></tr>
+        <tr><td>3</td><td>0 (racine)</td><td>2^(3-0-1) = 4</td><td>4 cases à gauche/droite</td></tr>
+        <tr><td>3</td><td>1</td><td>2^(3-1-1) = 2</td><td>2 cases à gauche/droite</td></tr>
+        <tr><td>3</td><td>2 (avant feuilles)</td><td>2^(3-2-1) = 1</td><td>1 case à gauche/droite</td></tr>
+      </table></div>
+      <p class="t">Plus on est profond, moins on se décale — les sous-arbres se resserrent vers les feuilles.</p>
+      <pre><span class="cm">// Dans processArithmeticOperation() de PaintVisitor :</span>
+<span class="cm">// Décalage vers la gauche pour le sous-arbre gauche</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="nb">1</span>; i &lt;= Math.pow(<span class="nb">2</span>, treeHeight - currentHeight - <span class="nb">1</span>); i++) {
+    position.moveLeft();
+}
+position.moveDown();  <span class="cm">← descend d'un niveau</span>
+<span class="cm">// dessine la ligne puis visite le sous-arbre gauche</span>
+currentHeight++;
+operation.getLeftOperand().accept(<span class="kw">this</span>);
+currentHeight--;
+
+<span class="cm">// Décalage vers la droite pour le sous-arbre droit</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="nb">1</span>; i &lt;= Math.pow(<span class="nb">2</span>, treeHeight - currentHeight); i++) {
+    position.moveRight();
+}
+<span class="cm">// dessine la ligne puis visite le sous-arbre droit</span></pre>
+      <div class="tip">💡 <strong>Pourquoi HeigtVisitor est indispensable :</strong> PaintVisitor a besoin de treeHeight AVANT de commencer le dessin pour calculer Math.pow(2, treeHeight - currentHeight - 1). Sans connaître la hauteur totale, l'espacement serait faux.</div>
+      <div class="tip">💡 <strong>Mots-clés échelle :</strong> <code>Position</code> · <code>GTParameters</code> · <code>SCALE</code> · <code>moveLeft/Right/Up/Down()</code> · <code>Math.pow(2, H-h-1)</code> · <code>cases → pixels</code> · <code>treeHeight</code> · <code>currentHeight</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAINTVISITOR ===== -->
+<div class="section" id="section-paintvisitor">
+  <div class="stitle"><span>PaintVisitor</span></div>
+  <div class="ssub">Le visiteur qui dessine — combine Visitor + Strategy</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-orange">CLASSE CLÉ</span><span class="ctitle">PaintVisitor — EST un Visitor ET UTILISE une Strategy</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t">PaintVisitor est la classe qui combine les deux patterns. Elle implements TreeVisitor&lt;Void&gt; (Visitor) et utilise ColorStrategy (Strategy) pour les couleurs.</p>
+      <div class="tw"><table>
+        <tr><th>Attribut</th><th>Type</th><th>Rôle</th></tr>
+        <tr><td>graphics</td><td>Graphics</td><td>Le contexte graphique Java pour dessiner (drawLine, drawOval…)</td></tr>
+        <tr><td>position</td><td>Position</td><td>Curseur de dessin — se déplace dans la grille case par case</td></tr>
+        <tr><td>treeHeight</td><td>int</td><td>Hauteur totale de l'arbre — nécessaire pour la formule d'espacement</td></tr>
+        <tr><td>currentHeight</td><td>int</td><td>Profondeur actuelle dans la récursion (0 = racine)</td></tr>
+        <tr><td>colorStrategy</td><td>ColorStrategy</td><td>La stratégie de couleurs (TriColoredStrategy par défaut)</td></tr>
+      </table></div>
+      <h4 class="s">Flux d'exécution de visit(Addition)</h4>
+      <pre><span class="kw">public</span> <span class="cl">Void</span> visit(<span class="cl">Addition</span> operation) {
+    colorStrategy.setColor(graphics, operation); <span class="cm">← 1. couleur via Strategy (noir)</span>
+    processArithmeticOperation(operation);       <span class="cm">← 2. dessine + visite enfants</span>
+    printArithmeticOperation(<span class="st">"+"</span>, ...);          <span class="cm">← 3. dessine le symbole +</span>
+    <span class="kw">return null</span>;
+}
+
+<span class="kw">private void</span> processArithmeticOperation(<span class="cl">ArithmeticOperation</span> op) {
+    printCercle();                           <span class="cm">← dessine cercle du nœud courant</span>
+
+    <span class="cm">// Calcule décalage gauche (Math.pow)</span>
+    <span class="kw">for</span> (...) position.moveLeft();
+    position.moveDown();                     <span class="cm">← descend d'un niveau</span>
+    colorStrategy.setLineColor(graphics);   <span class="cm">← couleur de la ligne (noir)</span>
+    graphics.drawLine(parentX, parentY, position.getX(), position.getY()); <span class="cm">← ligne parent→enfantG</span>
+
+    currentHeight++;
+    op.getLeftOperand().accept(<span class="kw">this</span>);       <span class="cm">← RÉCURSION sur enfant gauche</span>
+    currentHeight--;
+
+    <span class="cm">// Calcule décalage droite (Math.pow)</span>
+    <span class="kw">for</span> (...) position.moveRight();
+    graphics.drawLine(parentX, parentY, position.getX(), position.getY()); <span class="cm">← ligne parent→enfantD</span>
+
+    currentHeight++;
+    op.getRightOperand().accept(<span class="kw">this</span>);      <span class="cm">← RÉCURSION sur enfant droit</span>
+    currentHeight--;
+
+    position.moveUp();                       <span class="cm">← remonte</span>
+    <span class="kw">for</span> (...) position.moveLeft();           <span class="cm">← recentre la position</span>
+}</pre>
+      <div class="tip">💡 <strong>Double pattern :</strong> PaintVisitor EST un Visitor (parcourt l'arbre via accept/visit) ET UTILISE une Strategy (colorStrategy pour les couleurs). C'est l'exemple parfait de combinaison de patterns.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCHÉMA GLOBAL ===== -->
+<div class="section" id="section-schema">
+  <div class="stitle">Schéma <span>global</span></div>
+  <div class="ssub">Visitor + Strategy + IHM/Noyau + Échelle — vue d'ensemble</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-yellow">EXAM</span><span class="ctitle">Interactions entre Visitor, nœuds et Strategy</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="schema">
+        <svg width="680" height="380" viewBox="0 0 680 380" font-family="'DM Mono',monospace">
+
+          <!-- NOYAU -->
+          <rect x="5" y="5" width="330" height="175" rx="6" fill="#231535" stroke="#34d399" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <text x="170" y="22" text-anchor="middle" font-size="9" fill="#34d399">NOYAU (moteur) — process.*</text>
+
+          <!-- TreeVisitor interface -->
+          <rect x="15" y="30" width="200" height="80" rx="4" fill="#1a1025" stroke="#89b4fa" stroke-width="2"/>
+          <text x="115" y="47" text-anchor="middle" font-size="8" fill="#89b4fa">«interface» TreeVisitor&lt;T&gt;</text>
+          <text x="115" y="62" text-anchor="middle" font-size="7.5" fill="#45475a">T visit(Constant node)</text>
+          <text x="115" y="74" text-anchor="middle" font-size="7.5" fill="#45475a">T visit(Variable node)</text>
+          <text x="115" y="86" text-anchor="middle" font-size="7.5" fill="#45475a">T visit(Addition node)</text>
+          <text x="115" y="98" text-anchor="middle" font-size="7.5" fill="#45475a">T visit(Sub/Mult node)</text>
+
+          <!-- Visiteurs concrets -->
+          <rect x="15" y="120" width="95" height="50" rx="3" fill="#1a1025" stroke="#34d399" stroke-width="1.5"/>
+          <text x="62" y="137" text-anchor="middle" font-size="8" font-weight="bold" fill="#34d399">Calculation</text>
+          <text x="62" y="150" text-anchor="middle" font-size="7.5" fill="#34d399">Visitor&lt;Integer&gt;</text>
+          <text x="62" y="163" text-anchor="middle" font-size="7" fill="#45475a">L+R / repo.get()</text>
+
+          <rect x="120" y="120" width="90" height="50" rx="3" fill="#1a1025" stroke="#34d399" stroke-width="1.5"/>
+          <text x="165" y="137" text-anchor="middle" font-size="8" font-weight="bold" fill="#34d399">Heigt</text>
+          <text x="165" y="150" text-anchor="middle" font-size="7.5" fill="#34d399">Visitor&lt;Void&gt;</text>
+          <text x="165" y="163" text-anchor="middle" font-size="7" fill="#45475a">currentHeight++</text>
+
+          <rect x="220" y="120" width="105" height="50" rx="3" fill="#1a1025" stroke="#34d399" stroke-width="1.5"/>
+          <text x="272" y="137" text-anchor="middle" font-size="8" font-weight="bold" fill="#34d399">NodeCount</text>
+          <text x="272" y="150" text-anchor="middle" font-size="7.5" fill="#34d399">Visitor&lt;Integer&gt;</text>
+          <text x="272" y="163" text-anchor="middle" font-size="7" fill="#45475a">count++</text>
+
+          <!-- Implements arrows -->
+          <line x1="62" y1="120" x2="80" y2="110" stroke="#34d399" stroke-width="1" marker-end="url(#as)"/>
+          <line x1="165" y1="120" x2="130" y2="110" stroke="#34d399" stroke-width="1" marker-end="url(#as)"/>
+          <line x1="272" y1="120" x2="180" y2="110" stroke="#34d399" stroke-width="1" marker-end="url(#as)"/>
+          <text x="105" y="116" font-size="7" fill="#34d399">implements</text>
+
+          <!-- DATA -->
+          <rect x="345" y="5" width="330" height="175" rx="6" fill="#231535" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <text x="510" y="22" text-anchor="middle" font-size="9" fill="#c084fc">DONNÉES — data.*</text>
+
+          <!-- Tree interface -->
+          <rect x="355" y="30" width="200" height="50" rx="4" fill="#1a1025" stroke="#89b4fa" stroke-width="2"/>
+          <text x="455" y="47" text-anchor="middle" font-size="8" fill="#89b4fa">«interface» Tree</text>
+          <text x="455" y="62" text-anchor="middle" font-size="7.5" fill="#45475a">getLeft/Right() : Tree</text>
+          <text x="455" y="74" text-anchor="middle" font-size="7.5" fill="#c084fc">&lt;T&gt; T accept(TreeVisitor&lt;T&gt;)</text>
+
+          <!-- Nœuds -->
+          <rect x="355" y="95" width="75" height="40" rx="3" fill="#1a1025" stroke="#fb923c" stroke-width="1.5"/>
+          <text x="392" y="110" text-anchor="middle" font-size="8" font-weight="bold" fill="#fb923c">Addition</text>
+          <text x="392" y="125" text-anchor="middle" font-size="7" fill="#fb923c">v.visit(this)</text>
+
+          <rect x="440" y="95" width="75" height="40" rx="3" fill="#1a1025" stroke="#fb923c" stroke-width="1.5"/>
+          <text x="477" y="110" text-anchor="middle" font-size="8" font-weight="bold" fill="#fb923c">Constant</text>
+          <text x="477" y="125" text-anchor="middle" font-size="7" fill="#fb923c">v.visit(this)</text>
+
+          <rect x="525" y="95" width="75" height="40" rx="3" fill="#1a1025" stroke="#fb923c" stroke-width="1.5"/>
+          <text x="562" y="110" text-anchor="middle" font-size="8" font-weight="bold" fill="#fb923c">Variable</text>
+          <text x="562" y="125" text-anchor="middle" font-size="7" fill="#fb923c">v.visit(this)</text>
+
+          <!-- Implements Tree -->
+          <line x1="392" y1="95" x2="430" y2="80" stroke="#89b4fa" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#as)"/>
+          <line x1="477" y1="95" x2="460" y2="80" stroke="#89b4fa" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#as)"/>
+          <line x1="562" y1="95" x2="490" y2="80" stroke="#89b4fa" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#as)"/>
+
+          <!-- Double dispatch arrow -->
+          <line x1="215" y1="75" x2="350" y2="105" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#as)"/>
+          <text x="265" y="84" font-size="8" fill="#fbbf24" font-weight="bold">visitor.visit(this)</text>
+          <text x="265" y="96" font-size="7" fill="#fbbf24">DOUBLE DISPATCH</text>
+
+          <!-- IHM -->
+          <rect x="5" y="200" width="670" height="170" rx="6" fill="#231535" stroke="#fb923c" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <text x="340" y="217" text-anchor="middle" font-size="9" fill="#fb923c">IHM GRAPHIQUE — gui.* (SEULEMENT affichage)</text>
+
+          <!-- GraphicalTree -->
+          <rect x="15" y="225" width="150" height="55" rx="4" fill="#1a1025" stroke="#fb923c" stroke-width="1.5"/>
+          <text x="90" y="242" text-anchor="middle" font-size="9" font-weight="bold" fill="#fb923c">GraphicalTree</text>
+          <text x="90" y="255" text-anchor="middle" font-size="7.5" fill="#45475a">extends JFrame</text>
+          <text x="90" y="268" text-anchor="middle" font-size="7.5" fill="#45475a">TreeBuilder.buildTree()</text>
+
+          <!-- TreePanel -->
+          <rect x="180" y="225" width="160" height="70" rx="4" fill="#1a1025" stroke="#fb923c" stroke-width="1.5"/>
+          <text x="260" y="242" text-anchor="middle" font-size="9" font-weight="bold" fill="#fb923c">TreePanel</text>
+          <text x="260" y="255" text-anchor="middle" font-size="7.5" fill="#45475a">extends JPanel</text>
+          <text x="260" y="267" text-anchor="middle" font-size="7.5" fill="#45475a">tree.accept(HeigtVisitor)</text>
+          <text x="260" y="280" text-anchor="middle" font-size="7.5" fill="#45475a">→ treeHeight</text>
+          <text x="260" y="292" text-anchor="middle" font-size="7.5" fill="#45475a">tree.accept(PaintVisitor)</text>
+
+          <!-- PaintVisitor -->
+          <rect x="355" y="225" width="175" height="75" rx="4" fill="#1a1025" stroke="#c084fc" stroke-width="1.5"/>
+          <text x="442" y="242" text-anchor="middle" font-size="9" font-weight="bold" fill="#c084fc">PaintVisitor</text>
+          <text x="442" y="257" text-anchor="middle" font-size="7.5" fill="#45475a">implements TreeVisitor&lt;Void&gt;</text>
+          <text x="442" y="270" text-anchor="middle" font-size="7.5" fill="#45475a">graphics: Graphics</text>
+          <text x="442" y="283" text-anchor="middle" font-size="7.5" fill="#45475a">position: Position</text>
+          <text x="442" y="296" text-anchor="middle" font-size="7.5" fill="#c084fc">colorStrategy: ColorStrategy</text>
+
+          <!-- ColorStrategy -->
+          <rect x="545" y="225" width="125" height="75" rx="4" fill="#1a1025" stroke="#f97316" stroke-width="1.5"/>
+          <text x="607" y="242" text-anchor="middle" font-size="9" font-weight="bold" fill="#f97316">ColorStrategy</text>
+          <text x="607" y="257" text-anchor="middle" font-size="7.5" fill="#45475a">«interface»</text>
+          <text x="607" y="270" text-anchor="middle" font-size="7.5" fill="#f97316">TriColoredStrategy</text>
+          <text x="607" y="284" text-anchor="middle" font-size="7.5" fill="#45475a">RED/BLUE/BLACK</text>
+
+          <!-- Arrows IHM -->
+          <line x1="165" y1="252" x2="180" y2="252" stroke="#fb923c" stroke-width="1" marker-end="url(#as)"/>
+          <line x1="340" y1="258" x2="355" y2="258" stroke="#c084fc" stroke-width="1" marker-end="url(#as)"/>
+          <text x="345" y="252" font-size="7" fill="#c084fc">crée</text>
+          <line x1="530" y1="258" x2="545" y2="258" stroke="#f97316" stroke-width="1" marker-end="url(#as)"/>
+          <text x="535" y="252" font-size="7" fill="#f97316">Strategy</text>
+
+          <!-- Légende -->
+          <text x="15" y="370" font-size="8" fill="#34d399">Noyau = traitements</text>
+          <text x="155" y="370" font-size="8" fill="#c084fc">Données = nœuds</text>
+          <text x="285" y="370" font-size="8" fill="#fb923c">IHM = affichage uniquement</text>
+          <text x="470" y="370" font-size="8" fill="#fbbf24">Double dispatch = accept→visit</text>
+
+          <defs><marker id="as" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L0,7 L7,3.5 z" fill="#45475a"/></marker></defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div class="section" id="section-quiz">
+  <div class="stitle">Quiz <span>éclair</span></div>
+  <div class="ssub">Questions type exam — clique pour révéler</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-yellow">EXAM</span><span class="ctitle">Questions type contrôle — Tree v2</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Visitor — C'est quoi ? À quoi ça sert ? Comment ça marche ?</div>
+        <div class="qz-a">C'est quoi : pattern qui permet d'ajouter des traitements sur une structure d'objets SANS modifier ces objets. À quoi ça sert : dans v1, ajouter "compter les nœuds" obligeait à modifier 7 classes. Dans v2, on crée juste NodeCountVisitor — les nœuds ne changent pas (Open/Closed Principle). Comment ça marche : chaque nœud implémente accept(visitor) → appelle visitor.visit(this). Le "this" typé concrètement force Java à choisir la bonne surcharge visit() — c'est le double dispatch.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Qu'est-ce que le double dispatch ? Pourquoi est-il nécessaire ?</div>
+        <div class="qz-a">Le double dispatch choisit la méthode à appeler selon le type de DEUX objets (le nœud ET le visiteur). Java ne supporte que le simple dispatch. La solution : accept(visitor) dans chaque nœud appelle visitor.visit(this). Le "this" est typé concrètement (Addition, Constant…), donc Java choisit la bonne surcharge visit() dans le visiteur. Sans ça, Java appellerait toujours visit(Tree) car les nœuds sont déclarés comme Tree.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Strategy — C'est quoi ? À quoi ça sert ? Comment ça marche dans Tree v2 ?</div>
+        <div class="qz-a">C'est quoi : pattern qui encapsule un algorithme interchangeable derrière une interface. À quoi ça sert : PaintVisitor doit colorier les nœuds différemment (rouge=Constant, bleu=Variable, noir=opérations). Avec Strategy, on change juste l'implémentation de ColorStrategy pour un nouveau schéma de couleurs — PaintVisitor ne change pas. Comment ça marche : PaintVisitor contient un attribut colorStrategy : ColorStrategy. Il appelle colorStrategy.setColor(g, node) sans savoir si c'est TriColoredStrategy ou autre chose.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Quelle est la séparation IHM/Noyau dans Tree v2 ?</div>
+        <div class="qz-a">IHM (gui.*) : SEULEMENT affichage. GraphicalTree (JFrame) lit le fichier et construit la fenêtre. TreePanel (JPanel) dessine l'arbre via PaintVisitor. Elle n'a aucune logique de calcul. Noyau (process.*) : tous les traitements. CalculationVisitor calcule la formule. HeigtVisitor calcule la hauteur. NodeCountVisitor compte les nœuds. Règle : l'IHM utilise le noyau via accept(), mais le noyau n'importe rien de gui.*</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Comment fonctionne la gestion de l'échelle (Position + GTParameters) ?</div>
+        <div class="qz-a">Position travaille en cases (entiers x,y) pas en pixels. getPositionX() = x × SCALE convertit en pixels. moveLeft/Right/Up/Down() déplacent d'une case. GTParameters définit SCALE=40px, START_POINT au centre haut. PaintVisitor utilise Math.pow(2, treeHeight-currentHeight-1) pour calculer de combien de cases se déplacer : plus on est profond, moins on se décale. C'est pourquoi HeigtVisitor est utilisé AVANT de créer PaintVisitor.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Pourquoi TreePanel utilise HeigtVisitor avant de créer PaintVisitor ?</div>
+        <div class="qz-a">PaintVisitor a besoin de treeHeight pour calculer l'espacement horizontal via Math.pow(2, treeHeight - currentHeight - 1). Sans connaître la hauteur totale à l'avance, les nœuds se chevaucheraient ou l'arbre serait mal proportionné. HeigtVisitor parcourt l'arbre en premier pour mesurer sa hauteur, puis PaintVisitor utilise cette valeur pour placer chaque nœud correctement.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-green">MOTS-CLÉS</span><span class="ctitle">À retenir pour l'exam</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin:0.5rem 0">
+        <span class="pat-badge">Visitor</span><span class="pat-badge">accept()</span><span class="pat-badge">visit()</span><span class="pat-badge">double dispatch</span><span class="pat-badge">TreeVisitor&lt;T&gt;</span>
+        <span class="pat-badge">Open/Closed</span><span class="pat-badge">découplage nœuds/traitements</span>
+        <span class="pat-badge">Strategy</span><span class="pat-badge">ColorStrategy</span><span class="pat-badge">TriColoredStrategy</span><span class="pat-badge">interchangeable</span>
+        <span class="pat-badge">IHM = affichage seulement</span><span class="pat-badge">Noyau = traitements</span>
+        <span class="pat-badge">Position</span><span class="pat-badge">GTParameters</span><span class="pat-badge">SCALE</span><span class="pat-badge">Math.pow(2, H-h-1)</span>
+        <span class="pat-badge">HeigtVisitor</span><span class="pat-badge">CalculationVisitor</span><span class="pat-badge">NodeCountVisitor</span><span class="pat-badge">PaintVisitor</span>
+        <span class="pat-badge">TreePanel extends JPanel</span><span class="pat-badge">paintComponent()</span><span class="pat-badge">drawOval()</span><span class="pat-badge">drawLine()</span>
+        <span class="pat-badge">treeHeight</span><span class="pat-badge">currentHeight</span><span class="pat-badge">cases → pixels</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+function show(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('visible'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('section-'+id).classList.add('visible');event.target.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function toggle(h){h.parentElement.classList.toggle('open');}
+function tq(el){el.querySelector('.qz-a').classList.toggle('show');}
+</script>
+</body>
+</html>
